@@ -162,6 +162,8 @@ Grab the installer for your platform from the [latest release](https://github.co
 
 The app auto-updates — a banner appears in-app when a new release is out.
 
+> macOS build is unsigned: on first launch right-click → Open, or `xattr -dr com.apple.quarantine /Applications/ComfyNodeDesigner.app`.
+
 ---
 
 ## Requirements
