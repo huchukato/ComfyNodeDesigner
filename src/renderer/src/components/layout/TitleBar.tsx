@@ -11,7 +11,7 @@ import {
   ChevronDown,
   Upload
 } from 'lucide-react'
-import appIcon from '../../assets/ComfyUINodeDesigner.png'
+import appIcon from '../../../../../img/icon.png'
 import { ImportModal } from '../modals/ImportModal'
 import { ExportToast } from '../shared/ExportToast'
 import { cn } from '../../lib/utils'
@@ -198,7 +198,10 @@ export function TitleBar(): JSX.Element {
 
   return (
     <>
-      <div className="titlebar-drag flex h-9 items-center bg-slate-900 border-b border-slate-700/50 px-3 pr-36 gap-2 select-none">
+      <div className={cn(
+        'titlebar-drag flex h-9 items-center bg-slate-900 border-b border-slate-700/50 px-3 pr-36 gap-2 select-none',
+        window.electronAPI.platform === 'darwin' && 'pl-20'
+      )}>
         {/* App icon + title — stays draggable */}
         <div className="flex items-center gap-2 mr-4">
           <img src={appIcon} alt="Comfy Node Designer" className="h-4 w-4 shrink-0" />

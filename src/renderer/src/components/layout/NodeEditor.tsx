@@ -7,6 +7,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '../ui/tabs'
 import { IdentityTab } from '../tabs/IdentityTab'
 import { InputsTab } from '../tabs/InputsTab'
 import { OutputsTab } from '../tabs/OutputsTab'
+import { FaceTab } from '../tabs/FaceTab'
 import { AdvancedTab } from '../tabs/AdvancedTab'
 import { LLMTab } from '../tabs/LLMTab'
 import { PreviewTab } from '../tabs/PreviewTab'
@@ -64,6 +65,7 @@ const NODE_TABS = [
   { value: 'identity', label: 'Node Settings' },
   { value: 'inputs', label: 'Inputs' },
   { value: 'outputs', label: 'Outputs' },
+  { value: 'face', label: 'Face' },
   { value: 'advanced', label: 'Advanced' },
   { value: 'llm', label: 'AI Assistant' },
   { value: 'preview', label: 'Preview' },
@@ -248,6 +250,9 @@ export function NodeEditor(): JSX.Element {
           </TabsContent>
           <TabsContent value="outputs" className="h-full m-0 overflow-hidden">
             <OutputsTab node={selectedNode} />
+          </TabsContent>
+          <TabsContent value="face" className="h-full m-0 overflow-y-auto">
+            <FaceTab node={selectedNode} />
           </TabsContent>
           <TabsContent value="advanced" className="h-full m-0 overflow-y-auto">
             <AdvancedTab node={selectedNode} />

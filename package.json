@@ -1,6 +1,6 @@
 {
   "name": "comfy-node-designer",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "description": "A modern GUI for designing and generating ComfyUI custom nodes",
   "main": "./out/main/index.js",
   "author": "MNeMoNiCuZ",
@@ -31,6 +31,7 @@
     "@radix-ui/react-tooltip": "^1.1.6",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "electron-updater": "^6.8.11",
     "groq-sdk": "^0.9.1",
     "lucide-react": "^0.475.0",
     "monaco-editor": "^0.52.2",
@@ -55,22 +56,22 @@
     "@types/react": "^18.3.18",
     "@types/react-dom": "^18.3.5",
     "@types/uuid": "^10.0.0",
-    "@vitejs/plugin-react": "^4.3.4",
+    "@vitejs/plugin-react": "^6.4.0",
     "autoprefixer": "^10.4.20",
-    "electron": "^34.2.0",
-    "electron-builder": "^25.1.8",
-    "electron-vite": "^3.0.0",
+    "electron": "^44.13.3",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
     "eslint": "^9.20.0",
     "postcss": "^8.5.2",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.7.3",
-    "vite": "^6.1.5",
-    "vitest": "^3.0.6"
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
   },
   "build": {
-    "appId": "com.mnemonicuz.comfynodedesigner",
+    "appId": "com.huchukato.comfynodedesigner",
     "productName": "Comfy Node Designer",
-    "icon": "src/assets/ComfyUINodeDesigner.png",
+    "icon": "img/icon.png",
     "directories": {
       "output": "dist"
     },
@@ -78,27 +79,52 @@
       "out/**/*"
     ],
     "extraResources": [
-      { "from": "src/assets/ComfyUINodeDesigner.png", "to": "icon.png" }
+      {
+        "from": "img/icon.png",
+        "to": "icon.png"
+      }
     ],
     "linux": {
-      "target": "AppImage",
-      "icon": "src/assets/ComfyUINodeDesigner.png"
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "icon": "img/icon.png",
+      "artifactName": "ComfyNodeDesigner-${version}-${arch}.${ext}"
     },
     "mac": {
-      "target": "dmg",
-      "icon": "src/assets/ComfyUINodeDesigner.png"
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "icon": "img/icon.icns",
+      "artifactName": "ComfyNodeDesigner-${version}-${arch}.${ext}"
     },
     "win": {
       "target": "nsis",
-      "icon": "src/assets/ComfyUINodeDesigner.png"
+      "icon": "img/icon.ico"
     },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "huchukato",
+        "repo": "ComfyNodeDesigner"
+      }
+    ],
     "nsis": {
+      "artifactName": "ComfyNodeDesigner-Setup-${version}.${ext}",
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "installerIcon": null,
-      "uninstallerIcon": null,
+      "installerIcon": "img/icon.ico",
+      "uninstallerIcon": "img/icon.ico",
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true
     }
+  },
+  "allowScripts": {
+    "electron@44.13.3": true,
+    "electron-winstaller@5.4.0": true,
+    "esbuild@0.25.12": true,
+    "fsevents@2.3.3": true
   }
 }

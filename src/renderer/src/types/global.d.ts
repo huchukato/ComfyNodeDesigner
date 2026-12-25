@@ -4,6 +4,7 @@ import type { LLMProvider, LLMGenerateRequest, LLMChatRequest } from './llm.type
 declare global {
   interface Window {
     electronAPI: {
+      platform: NodeJS.Platform
       saveProject: (project: Project, currentPath?: string) => Promise<{ path: string } | null>
       loadProject: () => Promise<{ project: Project; filePath: string } | null>
       exportCode: (
@@ -39,6 +40,26 @@ declare global {
 
       onCheckClose: (handler: () => void) => void
       forceClose: () => void
+
+      checkUpdates: () => Promise<{
+        upToDate?: boolean
+        current?: string
+        latest?: string
+        releaseUrl?: string
+        downloadUrl?: string
+        zipUrl?: string
+        notes?: string
+        auto?: boolean
+        error?: string
+      }>
+      downloadUpdate: (zipUrl?: string) => Promise<{ ok: boolean; newApp?: string; error?: string }>
+      installUpdate: (newApp?: string) => Promise<void>
+      onUpdateEvent: (
+        cb: (e: { type: string; percent?: number; error?: string }) => void
+      ) => () => void
+
+      notify: (title: string, body: string) => void
+      openExternal: (url: string) => Promise<void>
     }
   }
 }

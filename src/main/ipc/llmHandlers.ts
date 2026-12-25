@@ -1,6 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk'
 import OpenAI from 'openai'
 import Groq from 'groq-sdk'
+import { spawn } from 'child_process'
 import type { LLMGenerateRequest, LLMChatRequest, LLMProvider } from '../../renderer/src/types/llm.types'
 
 // Abort controller registry for in-flight requests
@@ -226,6 +227,61 @@ function getOllamaAdapter(baseUrl: string): LLMAdapter {
   }
 }
 
+function runDevinPrompt(prompt: string, model: string, signal?: AbortSignal): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const env = { ...process.env }
+    delete env.ELECTRON_RUN_AS_NODE
+    const args = ['--model', model, '--respect-workspace-trust', 'false', '-p', '--', prompt]
+    const child = spawn('devin', args, { env })
+    let out = ''
+    let err = ''
+    const onAbort = (): void => {
+      child.kill('SIGTERM')
+      reject(new Error('Request aborted'))
+    }
+    if (signal) {
+      if (signal.aborted) {
+        onAbort()
+        return
+      }
+      signal.addEventListener('abort', onAbort, { once: true })
+    }
+    child.stdout.on('data', (d) => { out += d })
+    child.stderr.on('data', (d) => { err += d })
+    child.on('error', (e) => {
+      signal?.removeEventListener('abort', onAbort)
+      reject(new Error(`Failed to launch devin CLI: ${e.message}`))
+    })
+    child.on('close', (code) => {
+      signal?.removeEventListener('abort', onAbort)
+      if (code === 0 && out.trim()) resolve(out.trim())
+      else reject(new Error(err.trim() || `devin CLI exited with code ${code}`))
+    })
+  })
+}
+
+function getDevinAdapter(): LLMAdapter {
+  const combine = (system: string, user: string): string =>
+    system ? `${system}\n\n${user}` : user
+  return {
+    generate: (system, user, model, signal) => runDevinPrompt(combine(system, user), model, signal),
+    async generateChat(system, messages, model, signal) {
+      const transcript = messages
+        .map((m) => `${m.role === 'user' ? 'User' : 'Assistant'}:\n${m.content}`)
+        .join('\n\n')
+      const prompt = system ? `${system}\n\n${transcript}` : transcript
+      return runDevinPrompt(prompt, model, signal)
+    },
+    async testConnection(model) {
+      try {
+        return !!(await runDevinPrompt('Reply with just: ok', model))
+      } catch {
+        return false
+      }
+    }
+  }
+}
+
 function getAdapter(req: LLMGenerateRequest, apiKey: string): LLMAdapter {
   switch (req.provider as LLMProvider) {
     case 'openai':
@@ -242,6 +298,8 @@ function getAdapter(req: LLMGenerateRequest, apiKey: string): LLMAdapter {
       return getOpenAICompatibleAdapter(apiKey, req.baseUrl ?? 'https://openrouter.ai/api/v1')
     case 'ollama':
       return getOllamaAdapter(req.baseUrl ?? 'http://localhost:11434')
+    case 'devin':
+      return getDevinAdapter()
     default:
       throw new Error(`Unknown provider: ${req.provider}`)
   }
@@ -251,8 +309,8 @@ export async function handleGenerateLLM(
   req: LLMGenerateRequest,
   getApiKey: (provider: LLMProvider) => string | undefined
 ): Promise<string> {
-  const apiKey = req.provider === 'ollama' ? '' : (getApiKey(req.provider) ?? '')
-  if (req.provider !== 'ollama' && !apiKey) {
+  const apiKey = req.provider === 'ollama' || req.provider === 'devin' ? '' : (getApiKey(req.provider) ?? '')
+  if (req.provider !== 'ollama' && req.provider !== 'devin' && !apiKey) {
     throw new Error(`No API key configured for provider: ${req.provider}`)
   }
   const adapter = getAdapter(req, apiKey)
@@ -263,8 +321,8 @@ export async function handleGenerateLLMChat(
   req: LLMChatRequest,
   getApiKey: (provider: LLMProvider) => string | undefined
 ): Promise<string> {
-  const apiKey = req.provider === 'ollama' ? '' : (getApiKey(req.provider) ?? '')
-  if (req.provider !== 'ollama' && !apiKey) {
+  const apiKey = req.provider === 'ollama' || req.provider === 'devin' ? '' : (getApiKey(req.provider) ?? '')
+  if (req.provider !== 'ollama' && req.provider !== 'devin' && !apiKey) {
     throw new Error(`No API key configured for provider: ${req.provider}`)
   }
 
@@ -299,8 +357,8 @@ export async function handleTestConnection(
   baseUrl: string | undefined,
   getApiKey: (provider: LLMProvider) => string | undefined
 ): Promise<boolean> {
-  const apiKey = provider === 'ollama' ? '' : (getApiKey(provider) ?? '')
-  if (provider !== 'ollama' && !apiKey) return false
+  const apiKey = provider === 'ollama' || provider === 'devin' ? '' : (getApiKey(provider) ?? '')
+  if (provider !== 'ollama' && provider !== 'devin' && !apiKey) return false
   const req: LLMGenerateRequest = {
     provider,
     model,

@@ -949,7 +949,7 @@ export function LLMTab({ node }: LLMTabProps): JSX.Element {
     if (!text || generating) return
 
     // Check API key
-    if (llm.activeProvider !== 'ollama') {
+    if (llm.activeProvider !== 'ollama' && llm.activeProvider !== 'devin') {
       try {
         const keyStatus = await window.electronAPI.getApiKeyStatus()
         if (!keyStatus[llm.activeProvider]) {

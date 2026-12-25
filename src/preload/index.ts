@@ -2,6 +2,8 @@ import { contextBridge, ipcRenderer } from 'electron'
 
 // Expose a type-safe API to the renderer without nodeIntegration
 contextBridge.exposeInMainWorld('electronAPI', {
+  platform: process.platform,
+
   // Project file operations
   saveProject: (project: unknown, currentPath?: string) =>
     ipcRenderer.invoke('file:save-project', project, currentPath),
@@ -63,5 +65,20 @@ contextBridge.exposeInMainWorld('electronAPI', {
   onCheckClose: (handler: () => void) => {
     ipcRenderer.on('check-before-close', () => handler())
   },
-  forceClose: () => ipcRenderer.send('force-close')
+  forceClose: () => ipcRenderer.send('force-close'),
+
+  // App updates
+  checkUpdates: () => ipcRenderer.invoke('update:check'),
+  downloadUpdate: (zipUrl?: string) => ipcRenderer.invoke('update:download', { zipUrl }),
+  installUpdate: (newApp?: string) => ipcRenderer.invoke('update:install', { newApp }),
+  onUpdateEvent: (cb: (e: { type: string; percent?: number; error?: string }) => void) => {
+    const listener = (_: unknown, e: { type: string; percent?: number; error?: string }): void =>
+      cb(e)
+    ipcRenderer.on('update:event', listener)
+    return () => ipcRenderer.removeListener('update:event', listener)
+  },
+
+  // System notifications + external links
+  notify: (title: string, body: string) => ipcRenderer.send('app:notify', { title, body }),
+  openExternal: (url: string) => ipcRenderer.invoke('shell:open-external', url)
 })

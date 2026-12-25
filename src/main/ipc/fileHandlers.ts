@@ -70,6 +70,11 @@ export async function handleExportCode(
     if (hasRealRequirements) {
       await fs.writeFile(path.join(dir, 'requirements.txt'), files.requirementsTxt, 'utf-8')
     }
+    if (files.facesJs) {
+      const facesDir = path.join(dir, 'web', 'js')
+      await fs.mkdir(facesDir, { recursive: true })
+      await fs.writeFile(path.join(facesDir, 'faces.js'), files.facesJs, 'utf-8')
+    }
     await fs.writeFile(path.join(dir, 'README.md'), files.readmeMd, 'utf-8')
   } else {
     const result = await dialog.showOpenDialog({
@@ -84,6 +89,11 @@ export async function handleExportCode(
     await fs.writeFile(path.join(nodesDir, `${sanitized}_nodes.py`), files.nodesPy, 'utf-8')
     await fs.writeFile(path.join(dir, '__init__.py'), files.initPy, 'utf-8')
     await fs.writeFile(path.join(dir, 'requirements.txt'), files.requirementsTxt, 'utf-8')
+    if (files.facesJs) {
+      const facesDir = path.join(dir, 'web', 'js')
+      await fs.mkdir(facesDir, { recursive: true })
+      await fs.writeFile(path.join(facesDir, 'faces.js'), files.facesJs, 'utf-8')
+    }
     await fs.writeFile(path.join(dir, 'README.md'), files.readmeMd, 'utf-8')
   }
 }
@@ -169,6 +179,11 @@ export async function handleExportToPath(
   const hasRealRequirements = reqContent.split('\n').some((line) => line.trim() && !line.startsWith('#'))
   if (hasRealRequirements) {
     await fs.writeFile(path.join(packDir, 'requirements.txt'), files.requirementsTxt, 'utf-8')
+  }
+  if (files.facesJs) {
+    const facesDir = path.join(packDir, 'web', 'js')
+    await fs.mkdir(facesDir, { recursive: true })
+    await fs.writeFile(path.join(facesDir, 'faces.js'), files.facesJs, 'utf-8')
   }
   await fs.writeFile(path.join(packDir, 'README.md'), files.readmeMd, 'utf-8')
   return packDir

@@ -1,6 +1,7 @@
 import React, { useEffect, useCallback } from 'react'
 import { TooltipProvider } from './components/ui/tooltip'
 import { TitleBar } from './components/layout/TitleBar'
+import { UpdateBanner } from './components/shared/UpdateBanner'
 import { NodePanel } from './components/layout/NodePanel'
 import { NodeEditor } from './components/layout/NodeEditor'
 import { useProjectStore } from './store/projectStore'
@@ -122,6 +123,7 @@ export default function App(): JSX.Element {
       <TooltipProvider delayDuration={400}>
         <div className="flex h-screen flex-col overflow-hidden bg-slate-950 text-slate-100 select-none">
           <TitleBar />
+          <UpdateBanner />
           <div className="flex flex-1 overflow-hidden">
             <NodePanel />
             <NodeEditor />

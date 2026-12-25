@@ -1,4 +1,10 @@
-# Comfy Node Designer
+![Comfy Node Designer](img/banner.jpg)
+
+[![Release](https://img.shields.io/github/v/release/huchukato/ComfyNodeDesigner)](https://github.com/huchukato/ComfyNodeDesigner/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/huchukato/ComfyNodeDesigner/total)](https://github.com/huchukato/ComfyNodeDesigner/releases)
+[![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-blue)](#-download)
+[![Stack](https://img.shields.io/badge/stack-React%20%2B%20Electron%20%2B%20TypeScript-009688)](#tech-stack)
+[![Discord](https://img.shields.io/discord/1578889783093231737?style=for-the-badge&logo=discord&logoColor=white&label=Discord&color=7c5cff)](https://discord.gg/kFJ26Hvazm) [![Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-7c5cff?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/S6S21U9QDE)
 
 A desktop GUI for designing and generating [ComfyUI](https://github.com/comfyanonymous/ComfyUI) custom nodes — without writing boilerplate.
 
@@ -32,6 +38,7 @@ View the code for the node.
 | **Node Settings** | Internal name (snake_case), display name, category, pack folder toggle |
 | **Inputs** | Add/edit/reorder input sockets and widgets with full type and config |
 | **Outputs** | Add/edit/reorder output sockets |
+| **Face** | Design a custom DOM panel face (Forge-style) — head widgets, collapsible Settings section, seg bars, seed row, Lucide icons, accent color, custom font |
 | **Advanced** | OUTPUT_NODE, INPUT_NODE, VALIDATE_INPUTS, IS_CHANGED flags |
 | **Preview** | Visual ComfyUI-style node preview — shows proposed AI changes as a live diff |
 | **Code** | Editable Monaco Editor showing the full generated Python; locked while an AI proposal is pending |
@@ -46,6 +53,18 @@ View the code for the node.
 - **Export preview** shows the output file tree before you export
 - Set a persistent **Export Location** (your `ComfyUI/custom_nodes/` folder) for one-click export from the toolbar or Pack tab
 - Exported structure: `PackName/__init__.py` + `PackName/nodes/<node>.py` + `PackName/README.md`
+- Nodes with a **Face** enabled also export `PackName/web/js/faces.js` — a self-contained DOM panel script (spec-driven, no external kit needed) — and `WEB_DIRECTORY = "./web"` is added to `__init__.py` automatically
+
+### Custom node faces
+
+The **Face** tab builds a Forge/Pixaroma-style DOM panel rendered inside the node:
+
+- Assign each widget to **Head** (always-visible panel), **Settings** (collapsible section) or keep it **Native**
+- **Seg bars** for COMBO/BOOLEAN widgets — segmented controls instead of dropdowns
+- **Seed row** — seed + control_after_generate rendered as an icon row (pin / + / − / dices)
+- **Lucide icon picker** per widget — icons embed as inline SVG in the generated file
+- **Accent color** per node (`--fx-acc`) and optional custom **font** (Inter, JetBrains Mono, any Nerd Font)
+- **Live preview** — the panel renders in the tab exactly as it will inside ComfyUI
 
 <img width="1302" height="1042" alt="image" src="https://github.com/user-attachments/assets/cbca49c6-8e19-4cb7-8621-9a7cac9980f1" />
 
@@ -96,7 +115,7 @@ View the code for the node.
 
 ### LLM providers
 
-OpenAI, Anthropic (Claude), Google Gemini, Groq, xAI (Grok), OpenRouter, Ollama (local)
+OpenAI, Anthropic (Claude), Google Gemini, Groq, xAI (Grok), OpenRouter, Ollama (local), **Devin CLI** (your local `devin` session — no API key needed)
 
 - API keys encrypted and stored locally via Electron `safeStorage` — never sent anywhere except the provider's own API
 - Test connection button per provider
@@ -131,6 +150,20 @@ OpenAI, Anthropic (Claude), Google Gemini, Groq, xAI (Grok), OpenRouter, Ollama 
 
 ---
 
+## 📥 Download
+
+Grab the installer for your platform from the [latest release](https://github.com/huchukato/ComfyNodeDesigner/releases/latest):
+
+| Platform | File |
+|---|---|
+| macOS (Apple Silicon) | `ComfyNodeDesigner-*-arm64.dmg` |
+| Windows | `ComfyNodeDesigner-Setup-*.exe` |
+| Linux | `ComfyNodeDesigner-*.AppImage` / `.deb` |
+
+The app auto-updates — a banner appears in-app when a new release is out.
+
+---
+
 ## Requirements
 
 - **Node.js** 18 or newer — [nodejs.org](https://nodejs.org)
@@ -157,7 +190,7 @@ npm --version
 ### 2. Clone the repository
 
 ```bash
-git clone https://github.com/MNeMoNiCuZ/ComfyNodeDesigner.git
+git clone https://github.com/huchukato/ComfyNodeDesigner.git
 cd ComfyNodeDesigner
 ```
 
@@ -254,6 +287,7 @@ API keys are encrypted and stored locally using Electron's `safeStorage`. They a
 | xAI (Grok) | [console.x.ai](https://console.x.ai) |
 | OpenRouter | [openrouter.ai/keys](https://openrouter.ai/keys) |
 | Ollama (local) | No key needed — install [Ollama](https://ollama.com) and pull a model |
+| Devin CLI | No key needed — uses your local [Devin](https://devin.ai) CLI session (`devin` on PATH) |
 
 ### Using Ollama (free, local, no API key)
 
@@ -297,7 +331,7 @@ ComfyNodeDesigner/
 
 ## Tech stack
 
-- **Electron 34** — desktop shell
+- **Electron 44** — desktop shell (auto-update + system notifications built in)
 - **React 18 + TypeScript** — UI
 - **electron-vite** — build tooling
 - **TailwindCSS v3** — styling

@@ -40,3 +40,9 @@ Desktop.ini
 *.sw?
 
 # Custom
+
+# Local agent rules (untracked)
+AGENTS.md
+
+# Claude Code local settings
+.claude/

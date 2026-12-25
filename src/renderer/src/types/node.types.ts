@@ -55,6 +55,21 @@ export interface NodeOutput {
   tooltip?: string
 }
 
+export interface FaceHeadItem {
+  name: string
+  kind?: 'mirror' | 'seg'
+  icon?: string
+}
+
+export interface FaceSpec {
+  enabled: boolean
+  head: FaceHeadItem[]
+  settings: string[]
+  seed: boolean
+  accent?: string
+  font?: string
+}
+
 export interface ComfyNodeDef {
   id: string
   internalName: string
@@ -70,6 +85,7 @@ export interface ComfyNodeDef {
   isChangedMode: IsChangedMode
   executeBody: string
   usePackFolder: boolean
+  face?: FaceSpec
 }
 
 export interface Project {

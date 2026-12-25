@@ -6,6 +6,7 @@ export type LLMProvider =
   | 'xai'
   | 'openrouter'
   | 'ollama'
+  | 'devin'
 
 export interface LLMProviderConfig {
   provider: LLMProvider
@@ -69,7 +70,8 @@ export const DEFAULT_MODELS: Record<LLMProvider, string[]> = {
   ],
   xai: ['grok-3', 'grok-3-mini', 'grok-2'],
   openrouter: ['openai/gpt-5.4', 'anthropic/claude-sonnet-4-6', 'google/gemini-3.1-pro', 'meta-llama/llama-3.3-70b-instruct'],
-  ollama: []  // Populated dynamically from local Ollama instance
+  ollama: [],  // Populated dynamically from local Ollama instance
+  devin: ['swe-2-1', 'swe-2-1-medium', 'swe-2-1-low', 'swe-2-1-high', 'adaptive']
 }
 
 export const PROVIDER_LABELS: Record<LLMProvider, string> = {
@@ -79,7 +81,8 @@ export const PROVIDER_LABELS: Record<LLMProvider, string> = {
   groq: 'Groq',
   xai: 'xAI (Grok)',
   openrouter: 'OpenRouter',
-  ollama: 'Ollama (Local)'
+  ollama: 'Ollama (Local)',
+  devin: 'Devin CLI'
 }
 
 export const DEFAULT_LLM_SETTINGS: LLMSettings = {
@@ -95,6 +98,7 @@ export const DEFAULT_LLM_SETTINGS: LLMSettings = {
       model: 'openai/gpt-5.4',
       baseUrl: 'https://openrouter.ai/api/v1'
     },
-    ollama: { provider: 'ollama', model: '', baseUrl: 'http://localhost:11434' }
+    ollama: { provider: 'ollama', model: '', baseUrl: 'http://localhost:11434' },
+    devin: { provider: 'devin', model: 'swe-2-1' }
   }
 }

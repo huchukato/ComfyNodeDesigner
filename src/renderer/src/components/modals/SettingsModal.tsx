@@ -20,7 +20,7 @@ interface SettingsModalProps {
   onClose: () => void
 }
 
-const PROVIDERS: LLMProvider[] = ['openai', 'anthropic', 'google', 'groq', 'xai', 'openrouter', 'ollama']
+const PROVIDERS: LLMProvider[] = ['openai', 'anthropic', 'google', 'groq', 'xai', 'openrouter', 'ollama', 'devin']
 
 export function SettingsModal({ open, onClose }: SettingsModalProps): JSX.Element {
   const { llm, setProviderModel, setProviderBaseUrl, ollamaModels, fetchOllamaModels } = useSettingsStore()
@@ -113,8 +113,8 @@ export function SettingsModal({ open, onClose }: SettingsModalProps): JSX.Elemen
                 <div className="rounded-lg border border-slate-700 bg-slate-800/30 p-4 space-y-3">
                   <h3 className="text-sm font-semibold text-slate-200">{PROVIDER_LABELS[provider]}</h3>
 
-                  {/* API Key (not for Ollama) */}
-                  {provider !== 'ollama' && (
+                  {/* API Key (not for Ollama / Devin) */}
+                  {provider !== 'ollama' && provider !== 'devin' && (
                     <div className="space-y-1.5">
                       <Label className="text-xs text-slate-400">API Key</Label>
                       <div className="flex gap-2">
@@ -231,7 +231,7 @@ export function SettingsModal({ open, onClose }: SettingsModalProps): JSX.Elemen
                       size="sm"
                       className="gap-1.5 border-slate-700"
                       onClick={() => handleTest(provider)}
-                      disabled={testing[provider] || (provider !== 'ollama' && !keyStatus[provider])}
+                      disabled={testing[provider] || (provider !== 'ollama' && provider !== 'devin' && !keyStatus[provider])}
                     >
                       {testing[provider] ? (
                         <Loader2 className="h-4 w-4 animate-spin" />

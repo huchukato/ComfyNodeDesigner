@@ -14,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { CheckCircle2, XCircle, Loader2, Eye, EyeOff, RefreshCw, X, Plus, ChevronDown, ChevronRight, Star } from 'lucide-react'
 import { cn } from '../../lib/utils'
 
-const PROVIDERS: LLMProvider[] = ['openai', 'anthropic', 'google', 'groq', 'xai', 'openrouter', 'ollama']
+const PROVIDERS: LLMProvider[] = ['openai', 'anthropic', 'google', 'groq', 'xai', 'openrouter', 'ollama', 'devin']
 
 type SettingsSubTab = 'general' | 'color' | 'ai' | 'prompts'
 
@@ -370,8 +370,14 @@ function AIAssistantSubTab(): JSX.Element {
                 )}
               </div>
 
-              {/* API Key (not for Ollama) */}
-              {provider !== 'ollama' && (
+              {provider === 'devin' && (
+                <p className="text-xs text-slate-500">
+                  Uses the local <span className="font-mono">devin</span> CLI session — no API key required.
+                </p>
+              )}
+
+              {/* API Key (not for Ollama / Devin) */}
+              {provider !== 'ollama' && provider !== 'devin' && (
                 <div className="space-y-1.5">
                   <Label className="text-xs text-slate-400">API Key</Label>
                   <div className="flex gap-2">
@@ -557,7 +563,7 @@ function AIAssistantSubTab(): JSX.Element {
                   size="sm"
                   className="gap-1.5 border-slate-700"
                   onClick={() => handleTest(provider)}
-                  disabled={testing[provider] || (provider !== 'ollama' && !keyStatus[provider])}
+                  disabled={testing[provider] || (provider !== 'ollama' && provider !== 'devin' && !keyStatus[provider])}
                 >
                   {testing[provider] ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
