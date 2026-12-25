@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "A modern GUI for designing and generating ComfyUI custom nodes",
   "main": "./out/main/index.js",
-  "author": "MNeMoNiCuZ",
+  "author": "huchukato",
   "license": "MIT",
   "scripts": {
     "start": "electron-vite preview",
@@ -89,6 +89,7 @@
         "AppImage",
         "deb"
       ],
+      "maintainer": "huchukato <noreply@github.com>",
       "icon": "img/icon.png",
       "artifactName": "ComfyNodeDesigner-${version}-${arch}.${ext}"
     },
